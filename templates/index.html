@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor de Valor de Vivienda — California</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a2a4a 0%, #2980b9 100%);
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a2a4a, #2980b9);
+            color: white;
+            padding: 30px 35px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 0.92em;
+            opacity: 0.85;
+        }
+
+        .body {
+            padding: 30px 35px;
+        }
+
+        .descripcion {
+            background: #eaf4fb;
+            border-left: 4px solid #2980b9;
+            padding: 14px 18px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9em;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .descripcion strong { color: #1a2a4a; }
+
+        /* Tabla de ejemplos */
+        details {
+            margin-bottom: 25px;
+            border: 1px solid #d0e8f5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #1a2a4a, #2980b9);
+            padding: 12px 18px;
+            font-size: 0.92em;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        summary::-webkit-details-marker { display: none; }
+
+        .table-wrap {
+            padding: 12px 15px;
+            background: #f8fbfe;
+        }
+
+        .table-wrap p {
+            font-size: 0.82em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            font-size: 0.78em;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #1a2a4a;
+            color: white;
+        }
+
+        th {
+            padding: 8px 5px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 7px 5px;
+            text-align: center;
+            border-bottom: 1px solid #e8f0f7;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            background: white;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #d6eaf8;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f5f9fd;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background: #d6eaf8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            background: #e8f4fd;
+            color: #1a6fa0;
+        }
+
+        /* Formulario */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            color: #1a2a4a;
+            margin-bottom: 4px;
+            font-size: 0.93em;
+        }
+
+        label .field-name {
+            color: #2980b9;
+            font-weight: 700;
+        }
+
+        .hint {
+            font-size: 0.79em;
+            color: #888;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cdd8e3;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #333;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fafcfe;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(41,128,185,0.15);
+            background: white;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #e8eef3;
+            margin: 22px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a2a4a, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Resultado */
+        .resultado {
+            margin-top: 22px;
+            padding: 18px;
+            background: linear-gradient(135deg, #d4edda, #a8ddb5);
+            border: 1.5px solid #28a745;
+            border-radius: 12px;
+            text-align: center;
+            color: #155724;
+        }
+
+        .resultado .label-result {
+            font-size: 0.9em;
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+
+        .resultado .value-result {
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .datos-ingresados {
+            margin-top: 14px;
+            padding: 14px 16px;
+            background: #fff8e1;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            font-size: 0.87em;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .datos-ingresados strong {
+            color: #1a2a4a;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.95em;
+        }
+
+        .datos-ingresados span {
+            color: #2980b9;
+            font-weight: bold;
+        }
+
+        /* Error */
+        .error {
+            margin-top: 18px;
+            padding: 14px 16px;
+            background: #f8d7da;
+            border: 1.5px solid #dc3545;
+            border-radius: 10px;
+            color: #721c24;
+            font-size: 0.9em;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.78em;
+            color: #aaa;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>🏠 Predictor de Valor de Vivienda</h1>
+            <p>California Housing · Modelo Random Forest · Dataset Censo 1990</p>
+        </div>
+
+        <div class="body">
+
+            <div class="descripcion">
+                <strong>¿Qué hace este modelo?</strong><br>
+                Estima el valor mediano de las viviendas en un distrito censal de California
+                basándose en ubicación geográfica, ingreso mediano, edad de las viviendas
+                y proximidad al océano.<br><br>
+                <strong>Instrucciones:</strong> Ingresa los datos del distrito o selecciona
+                un ejemplo de la tabla. El resultado se expresará en dólares (USD).
+            </div>
+
+            <details>
+                <summary>📋 Ejemplos del dataset — haz clic en una fila para cargar</summary>
+                <div class="table-wrap">
+                    <p>Datos reales del California Housing Dataset. Haz clic en una fila para llenar el formulario automáticamente.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>median_income</th>
+                                <th>latitude</th>
+                                <th>longitude</th>
+                                <th>housing_median_age</th>
+                                <th>ocean_proximity</th>
+                                <th>Valor real</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr onclick="cargarEjemplo('8.3252','37.88','-122.23','41','NEAR BAY')">
+                                <td>8.3252</td><td>37.88</td><td>-122.23</td><td>41</td>
+                                <td><span class="badge">NEAR BAY</span></td><td>$452,600</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('8.3014','37.86','-122.22','21','NEAR BAY')">
+                                <td>8.3014</td><td>37.86</td><td>-122.22</td><td>21</td>
+                                <td><span class="badge">NEAR BAY</span></td><td>$358,500</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('6.0574','37.64','-121.97','32','<1H OCEAN')">
+                                <td>6.0574</td><td>37.64</td><td>-121.97</td><td>32</td>
+                                <td><span class="badge">&lt;1H OCEAN</span></td><td>$431,000</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('4.6458','37.61','-121.99','9','<1H OCEAN')">
+                                <td>4.6458</td><td>37.61</td><td>-121.99</td><td>9</td>
+                                <td><span class="badge">&lt;1H OCEAN</span></td><td>$217,000</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('5.1406','37.64','-121.92','46','INLAND')">
+                                <td>5.1406</td><td>37.64</td><td>-121.92</td><td>46</td>
+                                <td><span class="badge">INLAND</span></td><td>$315,600</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('6.4994','37.66','-121.90','18','INLAND')">
+                                <td>6.4994</td><td>37.66</td><td>-121.90</td><td>18</td>
+                                <td><span class="badge">INLAND</span></td><td>$323,000</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('3.7557','41.80','-124.17','16','NEAR OCEAN')">
+                                <td>3.7557</td><td>41.80</td><td>-124.17</td><td>16</td>
+                                <td><span class="badge">NEAR OCEAN</span></td><td>$109,400</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('1.9797','41.80','-124.30','19','NEAR OCEAN')">
+                                <td>1.9797</td><td>41.80</td><td>-124.30</td><td>19</td>
+                                <td><span class="badge">NEAR OCEAN</span></td><td>$85,800</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('2.1579','33.35','-118.32','27','ISLAND')">
+                                <td>2.1579</td><td>33.35</td><td>-118.32</td><td>27</td>
+                                <td><span class="badge">ISLAND</span></td><td>$450,000</td>
+                            </tr>
+                            <tr onclick="cargarEjemplo('2.8333','33.34','-118.33','52','ISLAND')">
+                                <td>2.8333</td><td>33.34</td><td>-118.33</td><td>52</td>
+                                <td><span class="badge">ISLAND</span></td><td>$414,700</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
+            <script>
+            function cargarEjemplo(income, lat, lon, age, ocean) {
+                document.getElementById('median_income').value = income;
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lon;
+                document.getElementById('housing_median_age').value = age;
+                document.getElementById('ocean_proximity').value = ocean;
+                window.scrollTo(0, document.getElementById('median_income').offsetTop - 20);
+            }
+            </script>
+
+            <form method="POST" action="/predict">
+
+                <div class="form-group">
+                    <label for="median_income">Ingreso mediano del distrito
+                        <span class="field-name">(median_income)</span>
+                    </label>
+                    <div class="hint">En decenas de miles de USD. Ejemplo: 3.5 equivale a $35,000. Rango válido: 0.5 a 15.</div>
+                    <input type="text" id="median_income" name="median_income"
+                           placeholder="Ej: 3.87"
+                           value="{{ form_values.median_income if form_values else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="latitude">Latitud del distrito
+                        <span class="field-name">(latitude)</span>
+                    </label>
+                    <div class="hint">Coordenada geográfica. Rango válido para California: 32.0 a 42.0</div>
+                    <input type="text" id="latitude" name="latitude"
+                           placeholder="Ej: 34.05"
+                           value="{{ form_values.latitude if form_values else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="longitude">Longitud del distrito
+                        <span class="field-name">(longitude)</span>
+                    </label>
+                    <div class="hint">Coordenada geográfica. Rango válido para California: -124.5 a -114.0</div>
+                    <input type="text" id="longitude" name="longitude"
+                           placeholder="Ej: -118.25"
+                           value="{{ form_values.longitude if form_values else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="housing_median_age">Edad mediana de las viviendas
+                        <span class="field-name">(housing_median_age)</span>
+                    </label>
+                    <div class="hint">Antigüedad promedio de las viviendas del distrito en años. Rango válido: 1 a 52.</div>
+                    <input type="text" id="housing_median_age" name="housing_median_age"
+                           placeholder="Ej: 29"
+                           value="{{ form_values.housing_median_age if form_values else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ocean_proximity">Proximidad al océano
+                        <span class="field-name">(ocean_proximity)</span>
+                    </label>
+                    <div class="hint">Categoría geográfica que indica qué tan cerca está el distrito del océano.</div>
+                    <select id="ocean_proximity" name="ocean_proximity">
+                        {% for opt in ocean_options %}
+                        <option value="{{ opt }}"
+                            {{ 'selected' if form_values and form_values.ocean_proximity == opt else '' }}>
+                            {{ opt }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <hr class="divider">
+
+                <button type="submit">🔍 Predecir valor de vivienda</button>
+            </form>
+
+            {% if prediction %}
+            <div class="resultado">
+                <div class="label-result">💰 Valor estimado de vivienda</div>
+                <div class="value-result">{{ prediction }}</div>
+            </div>
+
+            {% if form_values %}
+            <div class="datos-ingresados">
+                <strong>📋 Datos ingresados:</strong>
+                • <span>median_income:</span> {{ form_values.median_income }} &nbsp;
+                • <span>latitude:</span> {{ form_values.latitude }} &nbsp;
+                • <span>longitude:</span> {{ form_values.longitude }} &nbsp;
+                • <span>housing_median_age:</span> {{ form_values.housing_median_age }} años &nbsp;
+                • <span>ocean_proximity:</span> {{ form_values.ocean_proximity }}
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if error %}
+            <div class="error">
+                ⚠️ {{ error }}
+            </div>
+            {% endif %}
+
+        </div>
+
+        <div class="footer">
+            California Housing · Random Forest Regressor · R² = 0.8246 · MAE = $30,900
+        </div>
+
+    </div>
+</body>
+</html>
